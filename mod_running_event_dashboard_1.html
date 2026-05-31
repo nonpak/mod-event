@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏃 วิ่งไปกับ Mod — Check Point Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #ff6b35;
+    --accent2: #ffd166;
+    --accent3: #06d6a0;
+    --t1: #4a9eff;
+    --t2: #a855f7;
+    --t3: #ff6b35;
+    --text: #f0f0f8;
+    --muted: #6b6b8a;
+    --success: #06d6a0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Kanit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255,107,53,0.15) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,107,53,0.03) 40px, rgba(255,107,53,0.03) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,107,53,0.03) 40px, rgba(255,107,53,0.03) 41px);
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 48px 20px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.9;
+  }
+  header h1 {
+    font-size: clamp(32px, 7vw, 72px);
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, #ff6b35 0%, #ffd166 50%, #ff6b35 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s linear infinite;
+    margin-bottom: 8px;
+  }
+  @keyframes shimmer { to { background-position: 200% center; } }
+  header h2 {
+    font-size: clamp(14px, 3vw, 22px);
+    font-weight: 300;
+    color: rgba(240,240,248,0.6);
+    letter-spacing: 2px;
+  }
+  .event-dates {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 6px 20px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+    max-width: 900px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat-chip {
+    flex: 1;
+    min-width: 120px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .stat-chip .num {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent2);
+    display: block;
+  }
+  .stat-chip .label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* SEARCH */
+  .search-wrap {
+    max-width: 600px;
+    margin: 0 auto 32px;
+    padding: 0 20px;
+  }
+  .search-box {
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px 16px 52px;
+    font-family: 'Kanit', sans-serif;
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box input::placeholder { color: var(--muted); }
+  .search-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    opacity: 0.5;
+  }
+  .search-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* TIER LEGEND */
+  .tier-legend {
+    display: flex;
+    gap: 12px;
+    max-width: 700px;
+    margin: 0 auto 32px;
+    padding: 0 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tier-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  .tier-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .t1-dot { background: var(--t1); }
+  .t2-dot { background: var(--t2); }
+  .t3-dot { background: var(--t3); }
+  .tier-pts { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); margin-left: 4px; }
+
+  /* PLAYER CARD (result) */
+  .result-card {
+    max-width: 700px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+    display: none;
+  }
+  .player-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform: translateY(-10px); } to { opacity:1; transform: translateY(0); } }
+  .player-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .player-card.tier-3::before { background: linear-gradient(90deg, var(--t3), var(--accent2)); }
+  .player-card.tier-2::before { background: linear-gradient(90deg, var(--t2), #c084fc); }
+  .player-card.tier-1::before { background: linear-gradient(90deg, var(--t1), #60a5fa); }
+
+  .pc-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .pc-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .tier-3 .pc-avatar { background: rgba(255,107,53,0.2); border: 2px solid var(--t3); }
+  .tier-2 .pc-avatar { background: rgba(168,85,247,0.2); border: 2px solid var(--t2); }
+  .tier-1 .pc-avatar { background: rgba(74,158,255,0.2); border: 2px solid var(--t1); }
+
+  .pc-info { flex: 1; }
+  .pc-ign { font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .pc-discord { font-size: 13px; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .pc-uid { font-size: 11px; color: var(--border); margin-top: 2px; font-family: 'Space Mono', monospace; }
+
+  .pc-score-wrap {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .pc-score-main {
+    flex: 1;
+    min-width: 120px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+  .pc-score-main .big { font-family: 'Space Mono', monospace; font-size: 48px; font-weight: 700; line-height: 1; }
+  .tier-3 .pc-score-main .big { color: var(--t3); }
+  .tier-2 .pc-score-main .big { color: var(--t2); }
+  .tier-1 .pc-score-main .big { color: var(--t1); }
+  .pc-score-main .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .pc-score-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 140px;
+  }
+  .pc-mini-stat {
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .pc-mini-stat .val { font-family: 'Space Mono', monospace; font-weight: 700; }
+
+  /* TIER BADGE */
+  .pc-tier-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .tier-3 .pc-tier-badge { background: rgba(255,107,53,0.2); color: var(--t3); border: 1px solid rgba(255,107,53,0.4); }
+  .tier-2 .pc-tier-badge { background: rgba(168,85,247,0.2); color: var(--t2); border: 1px solid rgba(168,85,247,0.4); }
+  .tier-1 .pc-tier-badge { background: rgba(74,158,255,0.2); color: var(--t1); border: 1px solid rgba(74,158,255,0.4); }
+
+  /* DAILY BREAKDOWN */
+  .daily-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .day-cell {
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .day-cell.has-pts {
+    border-color: rgba(255,255,255,0.1);
+  }
+  .day-cell .d-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .day-cell .d-pts {
+    font-family: 'Space Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .day-cell.pts-0 .d-pts { color: var(--muted); }
+  .day-cell.pts-1 .d-pts { color: #60a5fa; }
+  .day-cell.pts-2 .d-pts { color: #a78bfa; }
+  .day-cell.pts-3 .d-pts { color: var(--accent); }
+  .day-cell .d-bar { height: 3px; border-radius: 2px; margin-top: 6px; transition: width 0.3s; }
+  .pts-0 .d-bar { background: var(--border); }
+  .pts-1 .d-bar { background: #60a5fa; }
+  .pts-2 .d-bar { background: #a78bfa; }
+  .pts-3 .d-bar { background: var(--accent); }
+
+  /* LEADERBOARD */
+  .board-section {
+    max-width: 900px;
+    margin: 0 auto 60px;
+    padding: 0 20px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .board-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .board-table thead tr {
+    border-bottom: 1px solid var(--border);
+  }
+  .board-table th {
+    padding: 10px 12px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: left;
+    font-weight: 400;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .board-table th.center { text-align: center; }
+  .board-table tbody tr {
+    border-bottom: 1px solid rgba(42,42,58,0.5);
+    transition: background 0.15s;
+    cursor: default;
+  }
+  .board-table tbody tr:hover {
+    background: rgba(255,255,255,0.03);
+  }
+  .board-table td {
+    padding: 12px;
+    font-size: 14px;
+    vertical-align: middle;
+  }
+  .rank-cell {
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    width: 48px;
+  }
+  .rank-1 { color: var(--accent2); }
+  .rank-2 { color: #e0e0e0; }
+  .rank-3 { color: #cd7f32; }
+  .rank-other { color: var(--muted); }
+
+  .ign-cell { font-weight: 600; }
+  .discord-cell {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pts-cell {
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .day-pts-cell {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .day-pts-cell.has { color: var(--text); }
+
+  .tier-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .tp-3 { background: rgba(255,107,53,0.15); color: var(--t3); }
+  .tp-2 { background: rgba(168,85,247,0.15); color: var(--t2); }
+  .tp-1 { background: rgba(74,158,255,0.15); color: var(--t1); }
+
+  .top3-row { background: rgba(255,209,102,0.03); }
+
+  /* FILTER TABS */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 6px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Kanit', sans-serif;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  .no-result {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    display: none;
+  }
+
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+  }
+
+  @media (max-width: 600px) {
+    .daily-grid { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .board-table th:nth-child(3),
+    .board-table td:nth-child(3) { display: none; }
+    .board-table th:nth-child(n+5),
+    .board-table td:nth-child(n+5) { display: none; }
+    .pc-score-side { flex-direction: row; flex-wrap: wrap; }
+    .pc-mini-stat { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-sub">🏃 Event Dashboard</div>
+  <h1>วิ่งไปกับ Mod</h1>
+  <h2>Check Point — สะสมแต้ม</h2>
+  <div class="event-dates">25 – 29 พ.ค. 2569</div>
+</header>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="ค้นหาด้วย IGN, Discord หรือ UID..." autocomplete="off">
+  </div>
+  <div class="search-hint">พิมพ์ชื่อตัวละคร, Discord tag หรือ UID ของคุณ</div>
+</div>
+
+<div class="result-card" id="resultCard"></div>
+
+<div class="board-section">
+  <div class="tier-legend">
+    <div class="tier-badge"><div class="tier-dot t3-dot"></div> <span>Tier 1</span> <span class="tier-pts">≥ 9 pts · 🌸 15 กล่อง</span></div>
+    <div class="tier-badge"><div class="tier-dot t2-dot"></div> <span>Tier 2</span> <span class="tier-pts">≥ 7 pts · 🌸 10 กล่อง</span></div>
+    <div class="tier-badge"><div class="tier-dot t1-dot"></div> <span>Tier 3</span> <span class="tier-pts">≥ 4 pts · 🌸 5 กล่อง</span></div>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="setFilter('all',this)">ทั้งหมด</button>
+    <button class="filter-btn" onclick="setFilter(3,this)">🌸 Tier 1</button>
+    <button class="filter-btn" onclick="setFilter(2,this)">🌸 Tier 2</button>
+    <button class="filter-btn" onclick="setFilter(1,this)">🌸 Tier 3</button>
+  </div>
+
+  <div class="section-title">Leaderboard</div>
+
+  <div class="no-result" id="noResult">ไม่พบผู้เล่นใน Tier นี้</div>
+
+  <table class="board-table" id="boardTable">
+    <thead>
+      <tr>
+        <th class="center">#</th>
+        <th>IGN</th>
+        <th>Discord</th>
+        <th class="center">Tier</th>
+        <th class="center">25/5</th>
+        <th class="center">26/5</th>
+        <th class="center">27/5</th>
+        <th class="center">28/5</th>
+        <th class="center">29/5</th>
+        <th class="center">Total</th>
+      </tr>
+    </thead>
+    <tbody id="boardBody"></tbody>
+  </table>
+</div>
+
+<footer>วิ่งไปกับ Mod Event · 25–29 May 2026 · คะแนนอ้างอิงจาก DAILY_ATTENDANCE</footer>
+
+<script>
+const PLAYERS = [{"uid":"6SA1N4","ign":"NopRunner","discord":"noprunner","total":11,"tier":3,"days_attended":5,"d25":3,"d26":2,"d27":2,"d28":2,"d29":2,"rank":1},{"uid":"74N7FQ","ign":"Priscilla","discord":"gooddo_g","total":10,"tier":3,"days_attended":5,"d25":2,"d26":3,"d27":1,"d28":2,"d29":2,"rank":2},{"uid":"A76Q5M","ign":"l7arKl7reaM","discord":"l7reamtime","total":10,"tier":3,"days_attended":5,"d25":2,"d26":2,"d27":2,"d28":2,"d29":2,"rank":3},{"uid":"DK586R","ign":"AxelMaverick","discord":"sirter52","total":10,"tier":3,"days_attended":4,"d25":2,"d26":2,"d27":3,"d28":3,"d29":0,"rank":4},{"uid":"L3LA51","ign":"เซ็นเองครับ","discord":"zen253","total":9,"tier":3,"days_attended":5,"d25":2,"d26":2,"d27":1,"d28":1,"d29":3,"rank":5},{"uid":"J02K1M","ign":"LeNYX","discord":"snl.lenyx","total":9,"tier":3,"days_attended":4,"d25":2,"d26":3,"d27":3,"d28":1,"d29":0,"rank":6},{"uid":"P9C8G4","ign":"VTwin","discord":"vtwin91","total":9,"tier":3,"days_attended":5,"d25":2,"d26":1,"d27":1,"d28":2,"d29":3,"rank":7},{"uid":"38YHX1","ign":"Faith","discord":"hebrews11_1","total":9,"tier":3,"days_attended":5,"d25":2,"d26":1,"d27":2,"d28":2,"d29":2,"rank":8},{"uid":"E76O3S","ign":"Percentz","discord":"acaciaz_","total":9,"tier":3,"days_attended":4,"d25":0,"d26":3,"d27":3,"d28":2,"d29":1,"rank":9},{"uid":"4ZD2K4","ign":"Kemono","discord":"n_tt","total":7,"tier":2,"days_attended":5,"d25":1,"d26":2,"d27":1,"d28":1,"d29":2,"rank":10},{"uid":"ZY1B60","ign":"Harumaru","discord":"bogie7746","total":7,"tier":2,"days_attended":5,"d25":2,"d26":1,"d27":1,"d28":1,"d29":2,"rank":11},{"uid":"30FDV4","ign":"Shinobi","discord":"ggch","total":7,"tier":2,"days_attended":4,"d25":0,"d26":1,"d27":2,"d28":2,"d29":2,"rank":12},{"uid":"07L3PH","ign":"2222","discord":"alotof2s","total":7,"tier":2,"days_attended":4,"d25":0,"d26":2,"d27":1,"d28":2,"d29":2,"rank":13},{"uid":"6QYV14","ign":"syrax","discord":"fixkytwingopolarstar","total":6,"tier":2,"days_attended":4,"d25":1,"d26":2,"d27":0,"d28":1,"d29":2,"rank":14},{"uid":"X4HT58","ign":"ไมโล","discord":"littlemilo","total":6,"tier":2,"days_attended":4,"d25":0,"d26":2,"d27":1,"d28":2,"d29":1,"rank":15},{"uid":"QW90W1","ign":"น่ารักง่าาา","discord":"hania_kung","total":5,"tier":2,"days_attended":3,"d25":2,"d26":2,"d27":1,"d28":0,"d29":0,"rank":16},{"uid":"C537EF","ign":"wavezaza006","discord":"pageed","total":5,"tier":2,"days_attended":2,"d25":3,"d26":0,"d27":0,"d28":2,"d29":0,"rank":17},{"uid":"X904JT","ign":"bird815","discord":"birdza815","total":5,"tier":2,"days_attended":2,"d25":0,"d26":0,"d27":0,"d28":2,"d29":3,"rank":18},{"uid":"R6R30L","ign":"KuRosZ","discord":"montersz","total":4,"tier":2,"days_attended":3,"d25":2,"d26":1,"d27":1,"d28":0,"d29":0,"rank":19},{"uid":"LM435F","ign":"มาซาโอะคุง","discord":"nuttox_.","total":4,"tier":2,"days_attended":3,"d25":1,"d26":1,"d27":2,"d28":0,"d29":0,"rank":20},{"uid":"X7QV70","ign":"KeyPanzer๛","discord":"aof4921","total":3,"tier":1,"days_attended":1,"d25":3,"d26":0,"d27":0,"d28":0,"d29":0,"rank":21},{"uid":"Q8M11U","ign":"oneone","discord":"aummmss","total":3,"tier":1,"days_attended":2,"d25":0,"d26":1,"d27":2,"d28":0,"d29":0,"rank":22},{"uid":"70CXZ9","ign":"Raftel","discord":"pluem29432","total":3,"tier":1,"days_attended":2,"d25":0,"d26":2,"d27":0,"d28":1,"d29":0,"rank":23},{"uid":"K971PL","ign":"watertight","discord":"nngnam1747","total":3,"tier":1,"days_attended":2,"d25":0,"d26":0,"d27":2,"d28":1,"d29":0,"rank":24},{"uid":"YB0Q26","ign":"นมสดร้อนค่ะ","discord":"seneca_a","total":3,"tier":1,"days_attended":1,"d25":0,"d26":0,"d27":0,"d28":3,"d29":0,"rank":25},{"uid":"6OW84R","ign":"เม็ดรันเนอร์","discord":"zaki_photographer.jp","total":2,"tier":1,"days_attended":1,"d25":2,"d26":0,"d27":0,"d28":0,"d29":0,"rank":26},{"uid":"O91WL9","ign":"DreamEater","discord":"kadit","total":2,"tier":1,"days_attended":1,"d25":0,"d26":0,"d27":2,"d28":0,"d29":0,"rank":27},{"uid":"Q320IA","ign":"มีปะทะ","discord":"aamaakus","total":2,"tier":1,"days_attended":1,"d25":0,"d26":0,"d27":0,"d28":2,"d29":0,"rank":28},{"uid":"I2W8X6","ign":"UannZR","discord":"hanmashuji123","total":2,"tier":1,"days_attended":1,"d25":0,"d26":0,"d27":0,"d28":0,"d29":2,"rank":29},{"uid":"4K9KP7","ign":"Misanayeon","discord":"jiao6465","total":1,"tier":1,"days_attended":1,"d25":0,"d26":0,"d27":1,"d28":0,"d29":0,"rank":30},{"uid":"7O6E9R","ign":"FATCAT","discord":"mmoanndg","total":1,"tier":1,"days_attended":1,"d25":0,"d26":0,"d27":1,"d28":0,"d29":0,"rank":31},{"uid":"7N50DF","ign":"Arino","discord":"arinosan","total":1,"tier":1,"days_attended":1,"d25":0,"d26":0,"d27":0,"d28":1,"d29":0,"rank":32},{"uid":"P2T99A","ign":"Verxina","discord":"coconutz09","total":1,"tier":1,"days_attended":1,"d25":0,"d26":0,"d27":0,"d28":1,"d29":0,"rank":33},{"uid":"18VPW5","ign":"อู๊ดอู๊ด","discord":"sleepybest","total":1,"tier":1,"days_attended":1,"d25":0,"d26":0,"d27":0,"d28":1,"d29":0,"rank":34},{"uid":"5O1I3A","ign":"fs4ever","discord":"niceeeeeeee.","total":1,"tier":1,"days_attended":1,"d25":0,"d26":0,"d27":0,"d28":1,"d29":0,"rank":35},{"uid":"80IJ7D","ign":"GavynGodz","discord":"minewaytodahtop","total":1,"tier":1,"days_attended":1,"d25":0,"d26":0,"d27":0,"d28":0,"d29":1,"rank":36}].map(p => {
+  // Recalculate tier: Tier 1 display (tier=3) ≥9, Tier 2 display (tier=2) ≥7, Tier 3 display (tier=1) ≥4, no reward <4
+  let t;
+  if (p.total >= 9) t = 3;
+  else if (p.total >= 7) t = 2;
+  else if (p.total >= 4) t = 1;
+  else t = 0;
+  return {...p, tier: t};
+});
+
+const TIER_EMOJI = { 3: '🌸', 2: '🌸', 1: '🌸' };
+const TIER_NAME = { 3: 'Tier 1', 2: 'Tier 2', 1: 'Tier 3' };
+const TIER_REWARD = { 3: '15 กล่องดอกคาร์มีเลีย', 2: '10 กล่องดอกคาร์มีเลีย', 1: '5 กล่องดอกคาร์มีเลีย' };
+const DAYS_LABEL = ['25/5','26/5','27/5','28/5','29/5'];
+const DAYS_KEY = ['d25','d26','d27','d28','d29'];
+
+let activeFilter = 'all';
+
+// Stats
+function buildStats() {
+  const total = PLAYERS.length;
+  const t3 = PLAYERS.filter(p=>p.tier===3).length;
+  const t2 = PLAYERS.filter(p=>p.tier===2).length;
+  const t1 = PLAYERS.filter(p=>p.tier===1).length;
+  const t0 = PLAYERS.filter(p=>p.tier===0).length;
+  const maxPts = Math.max(...PLAYERS.map(p=>p.total));
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-chip"><span class="num">${total}</span><div class="label">ผู้เล่นทั้งหมด</div></div>
+    <div class="stat-chip"><span class="num" style="color:var(--t3)">${t3}</span><div class="label">🌸 Tier 1 (15 กล่อง)</div></div>
+    <div class="stat-chip"><span class="num" style="color:var(--t2)">${t2}</span><div class="label">🌸 Tier 2 (10 กล่อง)</div></div>
+    <div class="stat-chip"><span class="num" style="color:var(--t1)">${t1}</span><div class="label">🌸 Tier 3 (5 กล่อง)</div></div>
+    <div class="stat-chip"><span class="num" style="color:var(--accent)">${maxPts}</span><div class="label">คะแนนสูงสุด</div></div>
+  `;
+}
+
+// Leaderboard
+function buildBoard(tier='all') {
+  const data = tier==='all' ? PLAYERS : PLAYERS.filter(p=>p.tier===tier);
+  const tbody = document.getElementById('boardBody');
+  const noResult = document.getElementById('noResult');
+  if (data.length === 0) {
+    tbody.innerHTML = '';
+    noResult.style.display = 'block';
+    return;
+  }
+  noResult.style.display = 'none';
+  tbody.innerHTML = data.map(p => {
+    const rankClass = p.rank===1?'rank-1':p.rank===2?'rank-2':p.rank===3?'rank-3':'rank-other';
+    const rankLabel = p.rank<=3 ? ['🥇','🥈','🥉'][p.rank-1] : `#${p.rank}`;
+    const daysCells = DAYS_KEY.map(k => `<td class="day-pts-cell ${p[k]>0?'has':''}">${p[k]||'—'}</td>`).join('');
+    const rowClass = p.rank<=3 ? 'top3-row' : '';
+    const tierPill = p.tier > 0
+      ? `<span class="tier-pill tp-${p.tier}">${TIER_NAME[p.tier]}</span>`
+      : `<span class="tier-pill" style="background:rgba(107,107,138,0.1);color:var(--muted)">—</span>`;
+    return `<tr class="${rowClass}">
+      <td class="rank-cell ${rankClass}">${rankLabel}</td>
+      <td class="ign-cell">${p.ign}</td>
+      <td class="discord-cell">${p.discord}</td>
+      <td style="text-align:center">${tierPill}</td>
+      ${daysCells}
+      <td class="pts-cell" style="color:${p.tier===3?'var(--t3)':p.tier===2?'var(--t2)':p.tier===1?'var(--t1)':'var(--muted)'}">${p.total}</td>
+    </tr>`;
+  }).join('');
+}
+
+// Search
+function searchPlayer(q) {
+  if (!q.trim()) {
+    document.getElementById('resultCard').style.display = 'none';
+    return;
+  }
+  const lq = q.toLowerCase().trim();
+  const found = PLAYERS.filter(p =>
+    (p.ign && p.ign.toString().toLowerCase().includes(lq)) ||
+    (p.discord && p.discord.toLowerCase().includes(lq)) ||
+    (p.uid && p.uid.toLowerCase().includes(lq))
+  );
+  const card = document.getElementById('resultCard');
+  if (found.length === 0) {
+    card.style.display = 'block';
+    card.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted)">ไม่พบผู้เล่นที่ค้นหา 🤔<br><small>ลองพิมพ์ชื่อใหม่อีกครั้ง</small></div>`;
+    return;
+  }
+  card.style.display = 'block';
+  card.innerHTML = found.map(p => renderPlayerCard(p)).join('');
+}
+
+function renderPlayerCard(p) {
+  const emoji = p.rank===1?'🥇':p.rank===2?'🥈':p.rank===3?'🥉':'🏃';
+  const tierClass = p.tier > 0 ? `tier-${p.tier}` : 'tier-0';
+  const tierLabel = p.tier > 0 ? `${TIER_NAME[p.tier]} — ${TIER_REWARD[p.tier]}` : 'ยังไม่ถึงเกณฑ์รับรางวัล';
+  const dayBars = DAYS_KEY.map((k, i) => {
+    const pts = p[k];
+    const pct = pts === 3 ? '100%' : pts === 2 ? '67%' : pts === 1 ? '33%' : '8%';
+    return `<div class="day-cell pts-${pts} ${pts>0?'has-pts':''}">
+      <span class="d-label">${DAYS_LABEL[i]}</span>
+      <span class="d-pts">${pts}</span>
+      <div class="d-bar" style="width:${pct}"></div>
+    </div>`;
+  }).join('');
+
+  const tierColor = p.tier===3?'var(--t3)':p.tier===2?'var(--t2)':p.tier===1?'var(--t1)':'var(--muted)';
+
+  return `
+  <div class="player-card ${tierClass}">
+    <div class="pc-header">
+      <div class="pc-avatar">${emoji}</div>
+      <div class="pc-info">
+        <div class="pc-ign">${p.ign}</div>
+        <div class="pc-discord">@${p.discord}</div>
+        <div class="pc-uid">UID: ${p.uid||'—'}</div>
+      </div>
+    </div>
+    <div class="pc-tier-badge" style="${p.tier===0?'background:rgba(107,107,138,0.15);color:var(--muted);border:1px solid rgba(107,107,138,0.3)':''}">🌸 ${tierLabel}</div>
+    <div class="pc-score-wrap">
+      <div class="pc-score-main">
+        <div class="big" style="color:${tierColor}">${p.total}</div>
+        <div class="lbl">คะแนนรวม</div>
+      </div>
+      <div class="pc-score-side">
+        <div class="pc-mini-stat"><span>อันดับ</span><span class="val">#${p.rank}</span></div>
+        <div class="pc-mini-stat"><span>เข้าร่วม</span><span class="val">${p.days_attended}/5 วัน</span></div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;font-family:'Space Mono',monospace;">คะแนนรายวัน</div>
+    <div class="daily-grid">${dayBars}</div>
+  </div>`;
+}
+
+function setFilter(tier, btn) {
+  activeFilter = tier;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildBoard(tier);
+}
+
+// Init
+buildStats();
+buildBoard();
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchPlayer(e.target.value);
+});
+</script>
+</body>
+</html>
